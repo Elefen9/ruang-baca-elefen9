@@ -1,5 +1,5 @@
 
-const CACHE = 'elefen9-pwa-v5';
+const CACHE = 'elefen9-pwa-v6';
 
 const FILES = [
   './',
@@ -23,7 +23,9 @@ self.addEventListener('activate', event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key.startsWith('elefen9-pwa-') && key !== CACHE)
+          .filter(key =>
+            key.startsWith('elefen9-pwa-') && key !== CACHE
+          )
           .map(key => caches.delete(key))
       )
     )
@@ -38,23 +40,47 @@ self.addEventListener('fetch', event => {
 
   if (request.method !== 'GET') return;
 
-  // Permintaan ke Google Apps Script harus langsung ke jaringan.
-  if (url.hostname === 'script.google.com' ||
-      url.hostname === 'script.googleusercontent.com') {
+  if (
+    url.hostname === 'script.google.com' ||
+    url.hostname === 'script.googleusercontent.com'
+  ) {
     return;
   }
 
-  // File website: gunakan cache jika offline.
+  if (url.origin !== self.location.origin) return;
+
+  const isAppFile =
+    url.pathname.endsWith('/assets/app.js') ||
+    url.pathname.endsWith('/assets/style.css') ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/manifest.webmanifest');
+
+  if (isAppFile) {
+    event.respondWith(
+      fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache =>
+            cache.put(request, copy)
+          );
+        }
+        return response;
+      }).catch(() => caches.match(request))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(request).then(cached => {
       if (cached) return cached;
 
       return fetch(request).then(response => {
-        if (response.ok && url.origin === self.location.origin) {
+        if (response.ok) {
           const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
+          caches.open(CACHE).then(cache =>
+            cache.put(request, copy)
+          );
         }
-
         return response;
       }).catch(() => {
         if (request.mode === 'navigate') {
