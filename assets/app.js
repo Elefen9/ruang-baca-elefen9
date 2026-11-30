@@ -355,13 +355,21 @@ function render() {
     ? books
     : books.filter(book => book.published);
 
-  const visible = availableBooks.filter(book =>
-    (!status || book.readingStatus === status) &&
-    [
-      book.title, book.author, book.isbn,
-      book.publisher, book.genre
-    ].join(' ').toLowerCase().includes(q)
-  );
+  const visible = availableBooks
+    .filter(book =>
+      (!status || book.readingStatus === status) &&
+      [
+        book.title, book.author, book.isbn,
+        book.publisher, book.genre
+      ].join(' ').toLowerCase().includes(q)
+    )
+    .sort((a, b) =>
+      (a.title || '').localeCompare(
+        b.title || '',
+        'id',
+        { sensitivity: 'base' }
+      )
+    );
 
   $('totalCount').textContent = availableBooks.length;
 
