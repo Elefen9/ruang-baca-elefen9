@@ -265,21 +265,21 @@ textarea {
 
 .cover {
   height: 245px;
-  background: linear-gradient(145deg, #eeeae0, #e3ded1);
-  display: grid;
-  place-items: center;
+  background: #e8e4da;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   position: relative;
+  padding: 12px;
 }
 
 .cover img {
-  width: auto;
-  height: auto;
-  max-width: 85%;
-  max-height: 90%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  object-position: center;
   display: block;
-  margin: auto;
 }
 
 .cover-placeholder {
